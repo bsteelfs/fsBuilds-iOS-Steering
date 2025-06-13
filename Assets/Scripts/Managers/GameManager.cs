@@ -1,0 +1,88 @@
+using UnityEngine;
+using Utils;
+using Utils.EventManager;
+
+namespace Managers
+{
+    public class GameManager : Singleton<GameManager>, ISystem
+    {
+        [Header("Events")]
+        [SerializeField] private EventKey showLogin;
+        [SerializeField] private EventKey clickedLogin;
+        [SerializeField] private EventKey showShop;
+        [SerializeField] private EventKey clickedLogout;
+        
+        [Header("UI blocks")]
+        [SerializeField]
+        private GameObject loginUI;
+        [SerializeField]
+        private GameObject shopUI;
+        [SerializeField]
+        private GameObject gameUI;
+        [SerializeField] 
+        private GameObject logoutButton;
+        [SerializeField]
+        private GameObject debugUI;
+
+        public void Initialize()
+        {
+            Debug.Log("[GameManager] Initializing GameManager...");
+            showLogin.AddListener(OnShowLogin);
+            clickedLogin.AddListener(OnClickedLogin);
+            showShop.AddListener(OnShowShop);
+            clickedLogout.AddListener(OnClickedLogout);
+        }
+
+        public void Shutdown()
+        {
+            Debug.Log("[GameManager] Shutting down GameManager...");
+            showLogin.RemoveListener(OnShowLogin);
+            clickedLogin.RemoveListener(OnClickedLogin);
+            showShop.RemoveListener(OnShowShop);
+            clickedLogout.AddListener(OnClickedLogout);
+        }
+
+        private void OnShowLogin(object obj)
+        {
+            loginUI.SetActive(true);
+            shopUI.SetActive(false);
+            gameUI.SetActive(false);
+            logoutButton.SetActive(false);
+            debugUI.SetActive(false);
+        }
+        
+        private void OnShowShop(object obj)
+        {
+            loginUI.SetActive(false);
+            shopUI.SetActive(true);
+            gameUI.SetActive(true);
+            logoutButton.SetActive(true);
+            debugUI.SetActive(true);
+            
+            Debug.Log("Shop UI shown, switching to shop and game UI.");
+        }
+        
+        private void OnClickedLogin(object obj)
+        {
+            loginUI.SetActive(false);
+            shopUI.SetActive(true);
+            gameUI.SetActive(true);
+            logoutButton.SetActive(true);
+            debugUI.SetActive(true);
+            
+            Debug.Log("Login clicked, switching to shop and game UI.");
+            _ = AuthManager.Instance.SignInAnonymouslyAsync();
+        }
+
+        private void OnClickedLogout(object clearCache)
+        {
+            loginUI.SetActive(true);
+            shopUI.SetActive(false);
+            gameUI.SetActive(false);
+            logoutButton.SetActive(false);
+            debugUI.SetActive(false);
+            
+            AuthManager.Instance.SignOutAsync((bool)clearCache);
+        }
+    }
+}
