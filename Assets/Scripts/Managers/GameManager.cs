@@ -11,6 +11,7 @@ namespace Managers
         [SerializeField] private EventKey clickedLogin;
         [SerializeField] private EventKey showShop;
         [SerializeField] private EventKey clickedLogout;
+        [SerializeField] private EventKey showThankyouPopup;
         
         [Header("UI blocks")]
         [SerializeField]
@@ -23,6 +24,8 @@ namespace Managers
         private GameObject logoutButton;
         [SerializeField]
         private GameObject debugUI;
+        [SerializeField] 
+        private GameObject thankYouPopup;
 
         public void Initialize()
         {
@@ -31,6 +34,7 @@ namespace Managers
             clickedLogin.AddListener(OnClickedLogin);
             showShop.AddListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
+            showThankyouPopup.AddListener(obj => thankYouPopup.SetActive(true));
         }
 
         public void Shutdown()
@@ -40,6 +44,7 @@ namespace Managers
             clickedLogin.RemoveListener(OnClickedLogin);
             showShop.RemoveListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
+            showThankyouPopup.RemoveListener(obj => thankYouPopup.SetActive(true));
         }
 
         private void OnShowLogin(object obj)
@@ -69,6 +74,7 @@ namespace Managers
             gameUI.SetActive(true);
             logoutButton.SetActive(true);
             debugUI.SetActive(true);
+            thankYouPopup.SetActive(false);
             
             Debug.Log("Login clicked, switching to shop and game UI.");
             _ = AuthManager.Instance.SignInAnonymouslyAsync();
@@ -81,6 +87,7 @@ namespace Managers
             gameUI.SetActive(false);
             logoutButton.SetActive(false);
             debugUI.SetActive(false);
+            thankYouPopup.SetActive(false);
             
             AuthManager.Instance.SignOutAsync((bool)clearCache);
         }

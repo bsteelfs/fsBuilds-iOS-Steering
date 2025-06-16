@@ -219,6 +219,7 @@ GameObject:
   m_Component:
   - component: {fileID: 2175130034090694599}
   - component: {fileID: 1134331530067826711}
+  - component: {fileID: 7190676483925962381}
   m_Layer: 5
   m_Name: ShopItemholder-200
   m_TagString: Untagged
@@ -254,6 +255,20 @@ CanvasRenderer:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 457958263340565279}
   m_CullTransparentMesh: 1
+--- !u!114 &7190676483925962381
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 457958263340565279}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 551a227c4006e4430b7c76c0154577cf, type: 3}
+  m_Name: 
+  m_EditorClassIdentifier: 
+  productId: coinpack-200
+  clickCooldown: 1
 --- !u!1 &667918133283847639
 GameObject:
   m_ObjectHideFlags: 0

@@ -63,6 +63,7 @@ namespace Utils
             Singleton<Managers.GameManager>.ForceClearInstance();
             Singleton<Managers.AuthManager>.ForceClearInstance();
             Singleton<Managers.EconomyManager>.ForceClearInstance();
+            Singleton<Managers.ShoppingManager>.ForceClearInstance();
         }
     }
 }
