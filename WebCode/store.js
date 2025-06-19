@@ -1,80 +1,90 @@
 window.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     const product = urlParams.get("product");
-    const userId = urlParams.get("userId");
+    const token = urlParams.get("token");
+    const returnUrl = urlParams.get("returnUrl");
 
+    if (!product || !token) {
+        document.getElementById("fsc-embedded-checkout-container").innerHTML = `
+            <p>Missing product or userId in URL parameters.</p>
+        `;
+        return;
+    }
+
+    // Define product display info
     const validProducts = {
         "coinpack-200": {
-            name: "Coin Pack 200",
-            description: "Get 200 coins to spend in the game.",
+            title: "Coin Pack 200",
+            subtitle: "+ 20 Bonus Coins",
             image: "img/coin-webshop.png"
         },
         "coinpack-500": {
-            name: "Coin Pack 500",
-            description: "Get 500 coins to spend in the game.",
+            title: "MEGA 100",
+            subtitle: "Coin Pack + 50 Bonus Coins",
             image: "img/coin-webshop.png"
         }
     };
 
     const productData = validProducts[product];
-    const container = document.getElementById("product-container");
+    const header = document.getElementById("checkout-header");
 
-    if (!productData) {
-        container.innerHTML = "<p>Invalid product.</p>";
-        return;
+
+    if (productData && header) {
+        header.innerHTML = `
+        <img src="${productData.image}" alt="Coins" />
+        <h1>${productData.title}</h1>
+        <p>${productData.subtitle}</p>
+    `;
     }
 
-    container.innerHTML = `
-    <div class="product-box">
-      <img src="${productData.image}" alt="${productData.name}" style="width: 100px;" />
-      <h2>${productData.name}</h2>
-      <p>${productData.description}</p>
-      <button id="buy-button">Buy Now</button>
-    </div>
-  `;
-
-    const buyBtn = document.getElementById("buy-button");
-    buyBtn.addEventListener("click", () => {
-        console.log("[FastSpring] Attempting popup checkout for:", product);
-
-        const options = {
-            products: [{ path: product }],
-            checkout: true,
-            tags: { userId }
-        };
-
-        fastspring.builder.push(options);
+    // Push the embedded checkout
+    fastspring.builder.push({
+        products: [{ path: product }],
+        tags: { token },
+        checkout: true,
+        containerSelector: "#fsc-embedded-checkout-container"
     });
-});
 
-function onFSPopupClosed(orderReference) {
-    console.log("[FastSpring] onFSPopupClosed triggered. Order ref:", orderReference);
+    //Callback to handle popup closure
+    window.onFSPopupClosed = function(orderReference) {
+        const container = document.getElementById("fsc-embedded-checkout-container");
+        const header = document.getElementById("checkout-header");
 
-    const container = document.getElementById("product-container");
+        // Hide the header
+        if (header) header.style.display = "none";
 
-    if (orderReference && orderReference.id) {
-        // Show a confirmation message
-        container.innerHTML = `
-            <div class="product-box">
-                <h2>Thank you for your purchase!</h2>
-                <p>Your order reference: <strong>${orderReference.reference}</strong></p>
-                <p>You can now return to the game.</p>
+        if (orderReference && orderReference.reference) {
+            const totalPrice = orderReference.total || "€0.00";
+
+            container.innerHTML = `
+            <div class="thankyou-overlay">
+                <div class="thankyou-card">
+                    <p class="thankyou-message">
+                        Thank you for buying the<br>
+                        <strong>MEGA 100 Coin Pack with<br>50 Bonus Coins!</strong>
+                    </p>
+                    <p class="thankyou-price">You have been charged<br>$<strong>${totalPrice}</strong> today</p>
+                    <button class="return-btn" onclick="redirectBack()">Return to Game</button>
+                </div>
             </div>
         `;
+        } else {
+            container.innerHTML = `
+            <div class="thankyou-overlay">
+                <div class="thankyou-card">
+                    <h2>Purchase Cancelled</h2>
+                    <p>No order was completed.</p>
+                    <button class="return-btn" onclick="redirectBack()">Return to Game</button>
+                </div>
+            </div>
+        `;
+        }
+    };
 
-        const urlParams = new URLSearchParams(window.location.search);
-        const returnUrl = urlParams.get("returnUrl");
+    // Redirect function
+    window.redirectBack = function() {
         if (returnUrl) {
-            console.log("[FastSpring] Redirecting to returnUrl:", returnUrl);
             window.location.href = returnUrl;
         }
-
-    } else {
-        container.innerHTML = `
-            <div class="product-box">
-                <h2>Purchase cancelled</h2>
-                <p>No order was completed.</p>
-            </div>
-        `;
-    }
-}
+    };
+});

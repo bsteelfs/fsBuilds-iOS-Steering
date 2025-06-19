@@ -2,24 +2,27 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Coin Store</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>FastSpring Embedded Store</title>
     <link rel="stylesheet" href="style.css" />
 
     <script>
         window.fastspring = window.fastspring || {};
-        window.fastspring.config = { "autoload": false };
+        window.fastspring.config = { autoload: false };
     </script>
-    <!-- FastSpring Popup Builder -->
+
     <script id="fsc-api"
             src="https://sbl.onfastspring.com/sbl/1.0.5/fastspring-builder.min.js"
             type="text/javascript"
-            data-storefront="ollieinteractive.test.onfastspring.com/popup-ollieinteractive"
-            data-popup-closed="onFSPopupClosed">
+            data-storefront="ollieinteractive.test.onfastspring.com/embedded-store"
+            data-popup-webhook-received="onFSPopupClosed"
+            data-continuous="true">
     </script>
 </head>
 <body>
-<div class="store-container" id="product-container">
+<div class="store-container">
+    <div id="checkout-header"></div>
+    <div id="fsc-embedded-checkout-container"></div>
 </div>
 
 <script src="store.js"></script>
