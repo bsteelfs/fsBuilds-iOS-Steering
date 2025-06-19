@@ -19,6 +19,7 @@ namespace Managers
         
         public bool IsSignedIn => AuthenticationService.Instance.IsSignedIn;
         public string PlayerId => AuthenticationService.Instance.PlayerId;
+        public string AccessToken => AuthenticationService.Instance.AccessToken;
         
         //For now to keep things easy. We might need to save this somewhere persistent later to avoid 
         //showing thanks after every purchase.
