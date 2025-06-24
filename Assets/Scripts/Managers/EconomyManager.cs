@@ -68,7 +68,7 @@ namespace Managers
             }
         }
 
-        private async Task RefreshCurrencyBalanceAsync(bool forceRefresh = false)
+        private async Task RefreshCurrencyBalanceAsync()
         {
             try
             {
@@ -80,21 +80,6 @@ namespace Managers
 
                     var current = balance.Balance;
                     Debug.Log($"[EconomyManager] Current '{currencyId}' balance: {current}");
-
-                    // Compare and raise delta if applicable
-                    if (lastKnownBalance >= 0)
-                    {
-                        var delta = current - lastKnownBalance;
-                        if (delta > 0 && forceRefresh)
-                        {
-                            Debug.Log($"[EconomyManager] Balance increased by {delta}. Raising delta event.");
-                            playerBalanceDeltaEvent.Raise(delta);
-                        }
-                        else if (delta == 0 && !forceRefresh)
-                        {
-                            Debug.Log("[EconomyManager] Balance unchanged. Skipping delta.");
-                        }
-                    }
 
                     lastKnownBalance = (int)current;
                     economyUpdateEvent.Raise(lastKnownBalance);
@@ -117,14 +102,20 @@ namespace Managers
             
             while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
             {
-                await Task.Delay(500);
-                await RefreshCurrencyBalanceAsync(true);
+                await Task.Delay(1000);
+                await RefreshCurrencyBalanceAsync();
 
-                if (lastKnownBalance > startingBalance)
+                if (lastKnownBalance >= startingBalance)
                     return;
             }
 
             Debug.LogWarning("[EconomyManager] Timeout: No balance change detected.");
+        }
+
+        public void ShowThanksYouPopup(int delta)
+        {
+            Debug.Log("[EconomyManager] Triggering thanks you popup.");
+            playerBalanceDeltaEvent.Raise(delta);
         }
     }
 }
