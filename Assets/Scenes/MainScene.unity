@@ -253,6 +253,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   economyUpdateEvent: {fileID: 11400000, guid: 938d7a53f9ec244f795fd8d02d44e7cd, type: 2}
+  playerBalanceDeltaEvent: {fileID: 11400000, guid: f063a4693c9254f63b372b0f8f6b6d5e, type: 2}
   currencyId: COINS
 --- !u!4 &126019289
 Transform:
@@ -583,7 +584,6 @@ MonoBehaviour:
   showLogin: {fileID: 11400000, guid: 76fc4ea7aebb3441f8c6dd821bf67ccb, type: 2}
   showShop: {fileID: 11400000, guid: 9c9c2d515f0114d7195cc2d0d677b474, type: 2}
   showPlayerId: {fileID: 11400000, guid: 633dfa9b4ef38492f86133c30ad21451, type: 2}
-  showThankYouPopup: {fileID: 11400000, guid: dbe465f5f456740859073c59b4225fe0, type: 2}
 --- !u!1 &870686929
 GameObject:
   m_ObjectHideFlags: 0
@@ -618,8 +618,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 0, y: 0}
+  m_AnchoredPosition: {x: 0, y: 43.75}
+  m_SizeDelta: {x: -54.1672, y: -87.5008}
   m_Pivot: {x: 0.5, y: 0.5}
 --- !u!114 &870686931
 MonoBehaviour:
@@ -1070,7 +1070,7 @@ MonoBehaviour:
   clickedLogin: {fileID: 11400000, guid: c6324c1b57a9149718e6d00561d1b985, type: 2}
   showShop: {fileID: 11400000, guid: 9c9c2d515f0114d7195cc2d0d677b474, type: 2}
   clickedLogout: {fileID: 11400000, guid: 523b61dbf4cb84c0ea47bc29eff42fa5, type: 2}
-  showThankyouPopup: {fileID: 11400000, guid: dbe465f5f456740859073c59b4225fe0, type: 2}
+  playerBalanceDeltaEvent: {fileID: 11400000, guid: f063a4693c9254f63b372b0f8f6b6d5e, type: 2}
   loginUI: {fileID: 1291504154}
   shopUI: {fileID: 1417088406}
   gameUI: {fileID: 394226577}

@@ -15,16 +15,11 @@ namespace Managers
         [SerializeField] private EventKey showLogin;
         [SerializeField] private EventKey showShop;
         [SerializeField] private EventKey showPlayerId;
-        [SerializeField] private EventKey showThankYouPopup;
         
         public bool IsSignedIn => AuthenticationService.Instance.IsSignedIn;
         public string PlayerId => AuthenticationService.Instance.PlayerId;
         public string AccessToken => AuthenticationService.Instance.AccessToken;
         
-        //For now to keep things easy. We might need to save this somewhere persistent later to avoid 
-        //showing thanks after every purchase.
-        public bool PurchaseCompleted { get; set; }
-
         public void Initialize()
         {
             Debug.Log("[AuthManager] AuthManager initialized.");
@@ -92,19 +87,9 @@ namespace Managers
             EventManager.Instance.RaiseEvent(showShop);
             EventManager.Instance.RaiseEvent(showPlayerId, AuthenticationService.Instance.PlayerId);
             
-            OnShowThanksYouPopup();
-            
             EconomyManager.Instance.Fetch();
         }
         
-        public void OnShowThanksYouPopup()
-        {
-            if (!PurchaseCompleted) return;
-            
-            EventManager.Instance.RaiseEvent(showThankYouPopup);
-            PurchaseCompleted = false;
-        }
-
         public async Task SignInAnonymouslyAsync()
         {
             try

@@ -11,7 +11,7 @@ namespace Managers
         [SerializeField] private EventKey clickedLogin;
         [SerializeField] private EventKey showShop;
         [SerializeField] private EventKey clickedLogout;
-        [SerializeField] private EventKey showThankyouPopup;
+        [SerializeField] private EventKey playerBalanceDeltaEvent;
         
         [Header("UI blocks")]
         [SerializeField]
@@ -34,7 +34,7 @@ namespace Managers
             clickedLogin.AddListener(OnClickedLogin);
             showShop.AddListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
-            showThankyouPopup.AddListener(obj => thankYouPopup.SetActive(true));
+            playerBalanceDeltaEvent.AddListener(obj => thankYouPopup.SetActive(true));
         }
 
         public void Shutdown()
@@ -44,7 +44,7 @@ namespace Managers
             clickedLogin.RemoveListener(OnClickedLogin);
             showShop.RemoveListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
-            showThankyouPopup.RemoveListener(obj => thankYouPopup.SetActive(true));
+            playerBalanceDeltaEvent.RemoveListener(obj => thankYouPopup.SetActive(true));
         }
 
         private void OnShowLogin(object obj)

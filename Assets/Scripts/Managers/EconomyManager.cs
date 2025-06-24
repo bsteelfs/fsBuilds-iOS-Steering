@@ -12,7 +12,10 @@ namespace Managers
     public class EconomyManager : Singleton<EconomyManager>, ISystem
     {
         [SerializeField] private EventKey economyUpdateEvent;
+        [SerializeField] private EventKey playerBalanceDeltaEvent;
         [SerializeField] private string currencyId = "COINS";
+        
+        private int lastKnownBalance = 0;
 
         public void Initialize()
         {
@@ -65,7 +68,7 @@ namespace Managers
             }
         }
 
-        private async Task RefreshCurrencyBalanceAsync()
+        private async Task RefreshCurrencyBalanceAsync(bool forceRefresh = false)
         {
             try
             {
@@ -74,13 +77,31 @@ namespace Managers
                 foreach (var balance in balances.Balances)
                 {
                     if (balance.CurrencyId != currencyId) continue;
-                    
-                    Debug.Log($"[EconomyManager] Currency '{currencyId}' balance: {balance.Balance}");
-                    economyUpdateEvent.Raise(balance.Balance);
+
+                    var current = balance.Balance;
+                    Debug.Log($"[EconomyManager] Current '{currencyId}' balance: {current}");
+
+                    // Compare and raise delta if applicable
+                    if (lastKnownBalance >= 0)
+                    {
+                        var delta = current - lastKnownBalance;
+                        if (delta > 0 && forceRefresh)
+                        {
+                            Debug.Log($"[EconomyManager] Balance increased by {delta}. Raising delta event.");
+                            playerBalanceDeltaEvent.Raise(delta);
+                        }
+                        else if (delta == 0 && !forceRefresh)
+                        {
+                            Debug.Log("[EconomyManager] Balance unchanged. Skipping delta.");
+                        }
+                    }
+
+                    lastKnownBalance = (int)current;
+                    economyUpdateEvent.Raise(lastKnownBalance);
                     return;
                 }
 
-                Debug.LogWarning($"[EconomyManager] Currency '{currencyId}' not found in player balances.");
+                Debug.LogWarning($"[EconomyManager] Currency '{currencyId}' not found in balances.");
             }
             catch (Exception ex)
             {
@@ -88,9 +109,22 @@ namespace Managers
             }
         }
 
-        public void RequestBalanceRefresh()
+        public async Task PollUntilBalanceChangesAsync(int timeoutMs = 8000)
         {
-            _ = RefreshCurrencyBalanceAsync();
+            var startingBalance = lastKnownBalance;
+
+            var start = DateTime.UtcNow;
+            
+            while ((DateTime.UtcNow - start).TotalMilliseconds < timeoutMs)
+            {
+                await Task.Delay(500);
+                await RefreshCurrencyBalanceAsync(true);
+
+                if (lastKnownBalance > startingBalance)
+                    return;
+            }
+
+            Debug.LogWarning("[EconomyManager] Timeout: No balance change detected.");
         }
     }
 }

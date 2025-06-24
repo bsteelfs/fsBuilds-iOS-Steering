@@ -48,8 +48,6 @@ namespace Utils
             
                 Debug.Log("[DeepLinkHandler] Handling FastSpring return URL");
                 
-                AuthManager.Instance.PurchaseCompleted = true;
-                
                 if (!AuthManager.Instance.IsSignedIn)
                 {
                     Debug.Log("[DeepLinkHandler] Player not signed in, showing login UI");
@@ -57,8 +55,9 @@ namespace Utils
                 }
                 else
                 {
-                    Debug.Log("[DeepLinkHandler] Player signed in, showing thank you popup");
-                    AuthManager.Instance.OnShowThanksYouPopup();
+                    await EconomyManager.Instance.PollUntilBalanceChangesAsync(timeoutMs: 60000);
+
+                    Debug.Log("[DeepLinkHandler] Purchase completed, showing thank you popup");
                 }
             }
             catch (Exception e)
