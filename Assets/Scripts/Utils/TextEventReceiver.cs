@@ -30,5 +30,29 @@ namespace Utils
             var text = payload?.ToString() ?? string.Empty;
             targetText.text = text;
         }
+
+        public void RegisterListeners()
+        {
+            if (eventKey == null || targetText == null)
+            {
+                Debug.LogError("[TextEventReceiver] EventKey or TargetText is not assigned.");
+                return;
+            }
+
+            eventKey.AddListener(OnEventReceived);
+            Debug.Log($"[TextEventReceiver] Registered listener for event '{eventKey.name}'");
+        }
+
+        public void UnregisterListeners()
+        {
+            if (eventKey == null)
+            {
+                Debug.LogError("[TextEventReceiver] EventKey is not assigned.");
+                return;
+            }
+
+            eventKey.RemoveListener(OnEventReceived);
+            Debug.Log($"[TextEventReceiver] Unregistered listener for event '{eventKey.name}'");
+        }
     }
 }

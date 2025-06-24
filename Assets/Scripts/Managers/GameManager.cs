@@ -34,7 +34,8 @@ namespace Managers
             clickedLogin.AddListener(OnClickedLogin);
             showShop.AddListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
-            playerBalanceDeltaEvent.AddListener(obj => thankYouPopup.SetActive(true));
+            playerBalanceDeltaEvent.AddListener(OnPlayerBalanceDelta);
+            thankYouPopup.GetComponent<TextEventReceiver>().RegisterListeners();
         }
 
         public void Shutdown()
@@ -44,7 +45,8 @@ namespace Managers
             clickedLogin.RemoveListener(OnClickedLogin);
             showShop.RemoveListener(OnShowShop);
             clickedLogout.AddListener(OnClickedLogout);
-            playerBalanceDeltaEvent.RemoveListener(obj => thankYouPopup.SetActive(true));
+            playerBalanceDeltaEvent.RemoveListener(OnPlayerBalanceDelta);
+            thankYouPopup.GetComponent<TextEventReceiver>().UnregisterListeners();
         }
 
         private void OnShowLogin(object obj)
@@ -90,6 +92,12 @@ namespace Managers
             thankYouPopup.SetActive(false);
             
             AuthManager.Instance.SignOutAsync((bool)clearCache);
+        }
+        
+        private void OnPlayerBalanceDelta(object obj)
+        {
+            Debug.Log("[GameManager] Received PlayerBalanceDelta event, showing thank you popup");
+            thankYouPopup.SetActive(true);
         }
     }
 }
