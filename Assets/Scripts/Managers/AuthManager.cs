@@ -17,7 +17,7 @@ namespace Managers
         [SerializeField] private EventKey showPlayerId;
         
         public bool IsSignedIn => AuthenticationService.Instance.IsSignedIn;
-        public string PlayerId => AuthenticationService.Instance.PlayerId;
+        private string PlayerId => AuthenticationService.Instance.PlayerId;
         public string AccessToken => AuthenticationService.Instance.AccessToken;
         
         public void Initialize()
@@ -85,7 +85,7 @@ namespace Managers
         private void OnLoginSuccess()
         {
             EventManager.Instance.RaiseEvent(showShop);
-            EventManager.Instance.RaiseEvent(showPlayerId, AuthenticationService.Instance.PlayerId);
+            EventManager.Instance.RaiseEvent(showPlayerId, PlayerId);
             
             EconomyManager.Instance.Fetch();
         }
@@ -97,7 +97,7 @@ namespace Managers
                 await AuthenticationService.Instance.SignInAnonymouslyAsync();
                 Debug.Log("Sign in anonymously succeeded!");
                 
-                Debug.Log($"PlayerID: {AuthenticationService.Instance.PlayerId}");
+                Debug.Log($"PlayerID: {PlayerId}");
                 
                 OnLoginSuccess();
             }
