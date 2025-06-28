@@ -1,10 +1,10 @@
 window.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
     const product = urlParams.get("product");
-    const token = urlParams.get("token");
+    const encodedPayload = urlParams.get("encodedPayload");
     const returnUrl = urlParams.get("returnUrl");
 
-    if (!product || !token) {
+    if (!product || !encodedPayload) {
         document.getElementById("fsc-embedded-checkout-container").innerHTML = `
             <p>Missing product or token in URL parameters.</p>
         `;
@@ -12,12 +12,7 @@ window.addEventListener("DOMContentLoaded", () => {
     }
 
     const validProducts = {
-        "coinpack-200": {
-            title: "Coin Pack 200",
-            subtitle: "+ 20 Bonus Coins",
-            image: "img/coin-webshop.png"
-        },
-        "coinpack-500": {
+        "coinpack-150": {
             title: "MEGA 100",
             subtitle: "Coin Pack + 50 Bonus Coins",
             image: "img/coin-webshop.png"
@@ -34,36 +29,15 @@ window.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
-    // Step 1: Fetch secure payload
-    fetch(`http://localhost:9001/secure-checkout?token=${encodeURIComponent(token)}&product=${encodeURIComponent(product)}`)
-        .then(async (res) => {
-            if (!res.ok) throw new Error(`Secure server error: ${res.status}`);
-            const { securePayload } = await res.json();
-            if (!securePayload) throw new Error("No securePayload returned.");
+    // Step 1: Construct secure payload
+    const fsScript = document.getElementById("fsc-api");
+    const accessKey = fsScript?.getAttribute("data-access-key");
 
-            // Step 2: Load FastSpring checkout securely
-            const fsScript = document.getElementById("fsc-api");
-            const accessKey = fsScript?.getAttribute("data-access-key");
+    if (!accessKey) throw new Error("Missing FastSpring access key in HTML <script> tag.");
 
-            if (!accessKey) throw new Error("Missing FastSpring access key in HTML <script> tag.");
+    fastspring.builder.secure(encodedPayload, accessKey);
 
-            fastspring.builder.secure({
-                securePayload,
-                accessKey,
-                containerSelector: "#fsc-embedded-checkout-container"
-            });
-        })
-        .catch(err => {
-            console.error("Secure Checkout Failed:", err.message);
-            document.getElementById("fsc-embedded-checkout-container").innerHTML = `
-                <div class="error-box">
-                    <h2>Checkout Unavailable</h2>
-                    <p>${err.message}</p>
-                </div>
-            `;
-        });
-
-    // Step 3: Handle post-checkout popup closure
+    // Step 2: Handle post-checkout popup closure
     window.onFSPopupClosed = function(orderReference) {
         const container = document.getElementById("fsc-embedded-checkout-container");
         const header = document.getElementById("checkout-header");
