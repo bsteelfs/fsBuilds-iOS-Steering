@@ -98,6 +98,7 @@ namespace Managers
                 Debug.Log("Sign in anonymously succeeded!");
                 
                 Debug.Log($"PlayerID: {PlayerId}");
+                Debug.Log($"AccessToken: {AccessToken}");
                 
                 OnLoginSuccess();
             }

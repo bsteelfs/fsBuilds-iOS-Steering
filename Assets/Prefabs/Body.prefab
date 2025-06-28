@@ -523,7 +523,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 551a227c4006e4430b7c76c0154577cf, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  productId: coinpack-500
+  productId: coinpack-150
   clickCooldown: 1
 --- !u!1 &4930933332029117944
 GameObject:
