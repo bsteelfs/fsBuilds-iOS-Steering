@@ -15,14 +15,27 @@ namespace Managers
         {
             try
             {
-                var encodedPayload = await PrepareEncodedPayload(productId);
-                if (string.IsNullOrEmpty(encodedPayload))
+                var encodedPayloadResponse = await PrepareEncodedPayload(productId);
+                if (encodedPayloadResponse is not { success: true })
                 {
-                    Debug.LogError("[ShoppingManager] Encoded payload is empty. Aborting.");
+                    Debug.LogError("[ShoppingManager] Failed to prepare encoded payload. Aborting.");
                     return;
                 }
+                if (!encodedPayloadResponse.success)
+                {
+                    Debug.LogError($"[ShoppingManager] Payload preparation failed: {encodedPayloadResponse.secureKey}");
+                    return;
+                }
+                
+                var encodedPayload = UnityWebRequest.EscapeURL(encodedPayloadResponse.securePayload);
+                var encodedKey = UnityWebRequest.EscapeURL(encodedPayloadResponse.secureKey);
 
-                var fullUrl = $"{storeConfig.storeBaseUrl}?product={productId}&encodedPayload={encodedPayload}&returnUrl={storeConfig.returnUrl}";
+                var fullUrl = $"{storeConfig.storeBaseUrl}?" +
+                              $"product={productId}&" +
+                              $"securePayload={encodedPayload}&" +
+                              $"secureKey={encodedKey}&" +
+                              $"returnUrl={storeConfig.returnUrl}";
+                
                 Debug.Log($"[ShoppingManager] Opening: {fullUrl}");
 
                 Application.OpenURL(fullUrl);
@@ -33,7 +46,7 @@ namespace Managers
             }
         }
         
-        private async Task<string> PrepareEncodedPayload(string productId)
+        private async Task<EncodedPayloadResponse> PrepareEncodedPayload(string productId)
         {
             var unityAccessToken = AuthManager.Instance.AccessToken;
             if (string.IsNullOrEmpty(unityAccessToken))
@@ -62,8 +75,10 @@ namespace Managers
             }
 
             var responseJson = request.downloadHandler.text;
-            var payloadResponse = JsonUtility.FromJson<EncodedPayloadResponse>(responseJson);
-            return payloadResponse?.encodedPayload;
+            
+            Debug.Log($"[ShoppingManager] Encode response: {responseJson}");
+            
+            return JsonUtility.FromJson<EncodedPayloadResponse>(responseJson);
         }
         
         [Serializable]
@@ -75,7 +90,9 @@ namespace Managers
         [Serializable]
         private class EncodedPayloadResponse
         {
-            public string encodedPayload;
+            public bool success;
+            public string securePayload;
+            public string secureKey;
         }
     }
 }
