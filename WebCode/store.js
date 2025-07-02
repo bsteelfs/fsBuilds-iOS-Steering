@@ -1,10 +1,12 @@
 window.addEventListener("DOMContentLoaded", () => {
     const urlParams = new URLSearchParams(window.location.search);
+
     const product = urlParams.get("product");
-    const encodedPayload = urlParams.get("encodedPayload");
+    const securePayload = urlParams.get("securePayload");
+    const secureKey = urlParams.get("secureKey");
     const returnUrl = urlParams.get("returnUrl");
 
-    if (!product || !encodedPayload) {
+    if (!product || !securePayload || !secureKey) {
         document.getElementById("fsc-embedded-checkout-container").innerHTML = `
             <p>Missing product or token in URL parameters.</p>
         `;
@@ -29,13 +31,11 @@ window.addEventListener("DOMContentLoaded", () => {
         `;
     }
 
+    const decodedPayload = decodeURIComponent(securePayload);
+    const decodedKey = decodeURIComponent(secureKey);
+
     // Step 1: Construct secure payload
-    const fsScript = document.getElementById("fsc-api");
-    const accessKey = fsScript?.getAttribute("data-access-key");
-
-    if (!accessKey) throw new Error("Missing FastSpring access key in HTML <script> tag.");
-
-    fastspring.builder.secure(encodedPayload, accessKey);
+    fastspring.builder.secure(decodedPayload, decodedKey);
 
     // Step 2: Handle post-checkout popup closure
     window.onFSPopupClosed = function(orderReference) {
@@ -75,7 +75,7 @@ window.addEventListener("DOMContentLoaded", () => {
     // Step 4: Handle return
     window.redirectBack = function () {
         if (returnUrl) {
-            window.location.href = returnUrl;
+            window.location.href = returnUrl + "?amount=150";
         }
     };
 });
