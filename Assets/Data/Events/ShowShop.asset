@@ -12,5 +12,5 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 6575493cc66ab423d9a533a7696d9793, type: 3}
   m_Name: ShowShop
   m_EditorClassIdentifier: 
-  Description: 
+  Description: Message to trigger shop
   runtimeName: 

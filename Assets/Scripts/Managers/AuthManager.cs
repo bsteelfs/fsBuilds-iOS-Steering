@@ -106,13 +106,15 @@ namespace Managers
             {
                 // Compare error code to AuthenticationErrorCodes
                 // Notify the player with the proper error message
-                Debug.LogException(ex);
+                Debug.LogError($"Authentication failed: {ex.Message}");
+                SignOutAsync(true);
             }
             catch (RequestFailedException ex)
             {
                 // Compare error code to CommonErrorCodes
                 // Notify the player with the proper error message
                 Debug.LogException(ex);
+                SignOutAsync(true);
             }
         }
 

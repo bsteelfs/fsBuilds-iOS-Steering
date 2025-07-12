@@ -29,7 +29,6 @@ namespace Managers
             clickedLogout.AddListener(OnClickedLogout);
             showShop.AddListener(OnShowShop);
             playerBalanceDeltaEvent.AddListener(OnPlayerBalanceDelta);
-            thankYouPopup.GetComponent<TextEventReceiver>().RegisterListeners();
         }
 
         public void Shutdown()
@@ -40,7 +39,6 @@ namespace Managers
             clickedLogout.RemoveListener(OnClickedLogout);
             showShop.RemoveListener(OnShowShop);
             playerBalanceDeltaEvent.RemoveListener(OnPlayerBalanceDelta);
-            thankYouPopup.GetComponent<TextEventReceiver>().UnregisterListeners();
         }
 
         private void OnShowLogin(object obj)

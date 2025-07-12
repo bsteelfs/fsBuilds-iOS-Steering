@@ -1,5 +1,4 @@
 using System;
-using System.Threading.Tasks;
 using Managers;
 using UnityEngine;
 
@@ -11,20 +10,11 @@ namespace Utils
         
         private void Awake()
         {
-// #if UNITY_ANDROID || UNITY_IOS
-        Application.deepLinkActivated += OnDeepLinkActivated;
-        // In case the app was launched via deeplink
-        if (!string.IsNullOrEmpty(Application.absoluteURL))
-        {
-            OnDeepLinkActivated(Application.absoluteURL);
-        }
-// #else
-//             // Desktop platforms (Windows/macOS)
-//             if (string.IsNullOrEmpty(Application.absoluteURL)) return;
-//             
-//             Debug.Log("[DeepLinkHandler] Detected absoluteURL: " + Application.absoluteURL);
-//             CheckDeeplink(Application.absoluteURL);
-// #endif
+            Application.deepLinkActivated += OnDeepLinkActivated;
+            if (!string.IsNullOrEmpty(Application.absoluteURL))
+            {
+                OnDeepLinkActivated(Application.absoluteURL);
+            }
         }
 
         private void OnDeepLinkActivated(string url)
@@ -79,8 +69,7 @@ namespace Utils
                 {
                     Debug.Log($"[DeepLinkHandler] Received purchased amount: {amount}");
                     EconomyManager.Instance.ShowThanksYouPopup(amount);
-
-                    // Espera el polling en el hilo principal
+                    
                     await EconomyManager.Instance.PollUntilBalanceChangesAsync(timeoutMs: 60000);
                 }
                 else
