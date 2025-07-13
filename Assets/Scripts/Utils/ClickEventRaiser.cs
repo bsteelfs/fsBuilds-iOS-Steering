@@ -1,4 +1,6 @@
+using System;
 using UnityEngine;
+using UnityEngine.UI;
 using Utils.EventManager;
 
 namespace Utils
@@ -21,11 +23,23 @@ namespace Utils
         [SerializeField] private float clickCooldown = 0.8f;
 
         private bool _clickBlocked;
+        private Button button;
+
+        private void Awake()
+        {
+            //Get component button
+            button = GetComponent<Button>();
+        }
 
         public void RaiseClick()
         {
-            if (_clickBlocked || clickEvent is null) return;
+            if (_clickBlocked || clickEvent is null)
+            {
+                button.interactable = false;
+                return;
+            }
 
+            button.interactable = true;
             _clickBlocked = true;
             clickEvent.Raise(GetPayload());
 
@@ -44,6 +58,10 @@ namespace Utils
             };
         }
 
-        private void ResetClick() => _clickBlocked = false;
+        private void ResetClick()
+        {
+            _clickBlocked = false;
+            button.interactable = true;
+        }
     }
 }
