@@ -27,7 +27,6 @@ namespace Utils
 
         private void Awake()
         {
-            //Get component button
             button = GetComponent<Button>();
         }
 
@@ -39,7 +38,7 @@ namespace Utils
                 return;
             }
 
-            button.interactable = true;
+            if (button is not null) button.interactable = true;
             _clickBlocked = true;
             clickEvent.Raise(GetPayload());
 
@@ -61,7 +60,7 @@ namespace Utils
         private void ResetClick()
         {
             _clickBlocked = false;
-            button.interactable = true;
+            if (button is not null) button.interactable = true;
         }
     }
 }
