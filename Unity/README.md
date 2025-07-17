@@ -7,6 +7,12 @@ This Unity project provides a ready-to-use integration with a FastSpring web-bas
 - Polling Unity Gaming Services (UGS) Economy to confirm balance updates after a purchase.
 - Displaying a thank-you popup with the purchased coin amount.
 
+## Unity Requirements
+- Unity 2022.3 LTS or later
+- Unity Authentication + Economy
+- .NET Standard 2.1 compatibility
+
+
 ## 🔧 Configuration
 
 ### 1. StoreConfig Setup
