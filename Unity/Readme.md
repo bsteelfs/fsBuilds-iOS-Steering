@@ -79,32 +79,25 @@ This section explains how a secure FastSpring purchase is initiated from the Uni
 
 ## Purpose
 
-To securely open a FastSpring popup checkout for a specific product, the Unity client:
-
-1. Sends a product request to your backend.
-2. Receives an encrypted `securePayload` and `secureKey`.
-3. Opens a FastSpring URL containing those values to initialize a secure session.
-
-This ensures:
-- The product data cannot be tampered with.
-- The purchase is linked to the signed-in player.
-
-#### Overview
-
-The Unity client does **not** directly generate a FastSpring session. Instead, it delegates that to your **backend**, which:
+The Unity client does **not** directly generate a FastSpring session. Instead, it delegates that to your **backend**. To securely open a FastSpring checkout for a specific product, the Unity client:
 
 1. Verifies the player is authenticated.
 2. Signs the purchase data using a private key.
 3. Returns the signed payload and key to Unity.
 4. Unity builds a secure FastSpring store URL with this data.
 
+This ensures:
+- The product data cannot be tampered with.
+- The purchase is linked to the signed-in player.
+
+
 #### Step 1: Unity Generates the Request
 
 When a player taps to purchase an item (e.g. "coinpack-500"), Unity sends a POST request to your backend endpoint. The header should send this: 
 
-```
-            request.SetRequestHeader("Content-Type", "application/json");
-            request.SetRequestHeader("Authorization", unityAccessToken);
+```csharp
+request.SetRequestHeader("Content-Type", "application/json");
+request.SetRequestHeader("Authorization", unityAccessToken);
 ```
 And the body should generate a json like this one: 
 
