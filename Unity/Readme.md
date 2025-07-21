@@ -1,4 +1,4 @@
-# Unity FastSpring Integration
+## Unity FastSpring Integration
 
 This Unity project provides a ready-to-use integration with a FastSpring web-based store using a secure backend payload. It supports:
 
