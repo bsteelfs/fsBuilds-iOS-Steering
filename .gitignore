@@ -91,3 +91,6 @@ crashlytics-build.properties
 
 # Rider
 .idea
+
+#No certs
+WebCode/certs/*.pem
