@@ -1,4 +1,4 @@
-### Web Store Frontend: Secure Checkout with FastSpring
+## Web Store Frontend: Secure Checkout with FastSpring
 
 This frontend script handles rendering a secure FastSpring embedded checkout based on query parameters sent from Unity. It is responsible for:
 
