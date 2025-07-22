@@ -31,3 +31,14 @@ const decodedKey = decodeURIComponent(secureKey);
 
 fastspring.builder.secure(decodedPayload, decodedKey);
 ```
+
+## Configure HTML with parameters: 
+There are some parameters to be configured into the html to run the webshop 
+```
+data-storefront="USE_YOUR_URL/embedded-store"
+data-access-key="USE_YOUR_ACCESS_KEY"
+```
+
+(Mind the - symbol of Access key)
+
+These parameters can be obtained from FastSpring steps [here](https://github.com/SamuraiCoder/FastSpringPOC?tab=readme-ov-file#fastspring-account-configuration)
