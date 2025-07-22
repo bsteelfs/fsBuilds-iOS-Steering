@@ -94,3 +94,6 @@ crashlytics-build.properties
 
 #No certs
 WebCode/certs/*.pem
+.serverless
+
+node_modules
