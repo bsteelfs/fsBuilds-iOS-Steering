@@ -9,8 +9,16 @@ This repository contains all components necessary to run the [FastSpring](https:
 - [`Unity`](Unity/README.md) — Unity project that demo the FastSpring store, handles authentication, deep linking, and post-purchase update.
 
 ## Prerequisites
-### FastSpring account
-TBD
+### FastSpring account configuration
+- Go to [FastSpring](https://fastspring.com/) and create an account.
+- Go to Catalog > Products and create a new product. Using the example in this PoC our product will be called `coinpack-150`.
+- Go to Checkouts > Embedded Checkouts and create an embedded store. Assign a name and note it.
+- Once your Checkout store is configured, go to Products and assign your previously created product to the store under `Main Products`
+- Go to Developer Tools > Store Builder Library and submit there your public certificate. A way of generating public/private certs can be found [here](https://github.com/SamuraiCoder/FastSpringPOC/blob/main/WebCode/certs/how_to_generate_certs.txt)
+- Configure your webhook under Developer Tools > Webhooks > Configuration > Add Webhook
+  - Url: endpoint of your public webhook.
+  - Events: order completed. 
+
 ### Unity Gaming Services account
 
 We will be using Unity Gaming Services to:
