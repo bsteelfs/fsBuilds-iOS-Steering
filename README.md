@@ -4,9 +4,9 @@ This repository contains all components necessary to run the [FastSpring](https:
 
 ## Project Structure
 
-- [`Backend`](Backend/README.md) — Contains the backend code to integrate securely FastSpring and connects to c.
+- [`Backend`](Backend/README.md) — Contains the backend code to integrate securely FastSpring and UGS.
 - [`WebCode`](WebCode/README.md) — Contains the secure checkout implementation and frontend code.
-- [`Unity`](Unity/README.md) — Unity project that demo the [FastSpring](https://fastspring.com/) store, handles authentication, deep linking, and post-purchase update.
+- [`Unity`](Unity/README.md) — Unity project that demo the FastSpring store, handles authentication, deep linking, and post-purchase update.
 
 ## Prerequisites
 ### FastSpring account
