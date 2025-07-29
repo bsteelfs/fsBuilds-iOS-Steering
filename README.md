@@ -1,4 +1,4 @@
-# FastSpring Unity Integration
+# FastSpring Unity Integration Example
 
 This repository contains all components necessary to run the [FastSpring](https://fastspring.com/) powered checkout flow with Unity and a secure web layer.
 
