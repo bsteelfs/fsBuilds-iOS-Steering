@@ -29,6 +29,7 @@ jobs:
             Library-${{ runner.os }}-${{ github.event.inputs.target }}-
             Library-${{ runner.os }}-
 
+      # Run Unity build
       - name: Unity Export
         run: |
           UNITY="/Applications/Unity/Hub/Editor/2022.3.45f1/Unity.app/Contents/MacOS/Unity"
@@ -50,14 +51,43 @@ jobs:
               ;;
           esac
 
+      # Build Simulator .app with Xcode
+      - name: Xcode Build (Simulator)
+        if: ${{ github.event.inputs.target == 'ios-simulator' }}
+        run: |
+          PROJECT_PATH="Unity/Builds/iOS-Simulator"
+          SCHEME="Unity-iPhone"
+          DESTINATION="generic/platform=iOS Simulator"
+          EXPORT_DIR="$PROJECT_PATH/build"
+
+          mkdir -p "$EXPORT_DIR"
+
+          xcodebuild \
+            -project "$PROJECT_PATH/Unity-iPhone.xcodeproj" \
+            -scheme "$SCHEME" \
+            -configuration Release \
+            -destination "$DESTINATION" \
+            CONFIGURATION_BUILD_DIR="$EXPORT_DIR"
+
+          echo "📦 Build finished. Contents of $EXPORT_DIR:"
+          ls -R "$EXPORT_DIR"
+
+      # Package Simulator build into a .zip
       - name: Package Simulator Build
         if: ${{ github.event.inputs.target == 'ios-simulator' }}
         run: |
-          APP_PATH=$(find Unity/Builds/iOS-Simulator -name "*.app" -type d | head -n 1)
+          APP_PATH=$(find Unity/Builds/iOS-Simulator/build -type d -name "*.app" | head -n 1)
+          if [ -z "$APP_PATH" ]; then
+            echo "❌ No .app found in Xcode build output"
+            ls -R Unity/Builds/iOS-Simulator/build || true
+            exit 1
+          fi
+          echo "📦 Found app at: $APP_PATH"
           cd "$(dirname "$APP_PATH")"
           zip -r FastSprintUnity-Simulator.zip "$(basename "$APP_PATH")"
           mv FastSprintUnity-Simulator.zip "$GITHUB_WORKSPACE/Unity/Builds/"
 
+      # Upload artifacts
       - name: Upload build artifacts
         uses: actions/upload-artifact@v4
         with:
