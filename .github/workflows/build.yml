@@ -39,17 +39,17 @@ jobs:
             android)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
-                -executeMethod BuildScript.BuildAndroid
+                -executeMethod Editor.BuildScript.BuildAndroid
               ;;
             ios)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
-                -executeMethod BuildScript.BuildiOSDevice
+                -executeMethod Editor.BuildScript.BuildiOSDevice
               ;;
             ios-simulator)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
-                -executeMethod BuildScript.BuildiOSSimulator
+                -executeMethod Editor.BuildScript.BuildiOSSimulator
               ;;
             *)
               echo "Unknown target"; exit 1
