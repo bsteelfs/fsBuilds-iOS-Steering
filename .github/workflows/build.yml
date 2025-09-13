@@ -7,6 +7,11 @@ on:
         description: "Build target (android | ios | ios-simulator)"
         required: true
         default: "android"
+        type: choice
+        options:
+          - android
+          - ios
+          - ios-simulator
 
 jobs:
   build:
