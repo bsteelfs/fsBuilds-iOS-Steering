@@ -4,9 +4,9 @@ on:
   workflow_dispatch:
     inputs:
       target:
-        description: "Build target (android | ios | ios-simulator)"
+        description: "Build target"
         required: true
-        default: "android"
+        default: android
         type: choice
         options:
           - android
@@ -20,32 +20,35 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      # Cache Library folder to speed up builds
       - name: Cache Unity Library
         uses: actions/cache@v4
         with:
-          path: Library
-          key: Library-${{ runner.os }}-${{ github.sha }}
+          path: Unity/Library
+          key: Library-${{ runner.os }}-${{ github.event.inputs.target }}-${{ github.sha }}
           restore-keys: |
+            Library-${{ runner.os }}-${{ github.event.inputs.target }}-
             Library-${{ runner.os }}-
 
       - name: Unity Export
         run: |
           UNITY="/Applications/Unity/Hub/Editor/2022.3.45f1/Unity.app/Contents/MacOS/Unity"
+          PROJECT_PATH="$GITHUB_WORKSPACE/Unity"
 
           case "${{ github.event.inputs.target }}" in
             android)
               $UNITY -batchmode -nographics -quit \
-                -projectPath . \
+                -projectPath "$PROJECT_PATH" \
                 -executeMethod BuildScript.BuildAndroid
               ;;
             ios)
               $UNITY -batchmode -nographics -quit \
-                -projectPath . \
+                -projectPath "$PROJECT_PATH" \
                 -executeMethod BuildScript.BuildiOSDevice
               ;;
             ios-simulator)
               $UNITY -batchmode -nographics -quit \
-                -projectPath . \
+                -projectPath "$PROJECT_PATH" \
                 -executeMethod BuildScript.BuildiOSSimulator
               ;;
             *)
@@ -53,19 +56,20 @@ jobs:
               ;;
           esac
 
+      # Xcode build only for iOS
       - name: Xcode Build (only for iOS targets)
         if: ${{ github.event.inputs.target != 'android' }}
         run: |
           if [ "${{ github.event.inputs.target }}" = "ios" ]; then
-            PROJECT_PATH="Builds/iOS-Device"
+            PROJECT_PATH="Unity/Builds/iOS-Device"
             SCHEME="Unity-iPhone"
             DESTINATION="generic/platform=iOS"
-            EXPORT_DIR="Builds/ipa-device"
+            EXPORT_DIR="Unity/Builds/ipa-device"
           else
-            PROJECT_PATH="Builds/iOS-Simulator"
+            PROJECT_PATH="Unity/Builds/iOS-Simulator"
             SCHEME="Unity-iPhone"
             DESTINATION="generic/platform=iOS Simulator"
-            EXPORT_DIR="Builds/ipa-simulator"
+            EXPORT_DIR="Unity/Builds/ipa-simulator"
           fi
 
           mkdir -p "$EXPORT_DIR"
@@ -75,13 +79,12 @@ jobs:
             -destination "$DESTINATION" \
             -archivePath "$EXPORT_DIR/${SCHEME}.xcarchive" archive
 
-          # exportOptions.plist required for signing
+          # Dummy exportOptions.plist (replace with your signing setup)
           cat <<EOF > exportOptions.plist
           {
             "method": "ad-hoc",
             "signingStyle": "automatic",
             "compileBitcode": false,
-            "destination": "export",
             "stripSwiftSymbols": true
           }
           EOF
@@ -95,4 +98,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: FastSprintUnity-${{ github.event.inputs.target }}
-          path: Builds/
+          path: Unity/Builds/
