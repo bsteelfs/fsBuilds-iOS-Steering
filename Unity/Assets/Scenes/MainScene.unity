@@ -222,6 +222,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   storeConfig: {fileID: 11400000, guid: d2140a297910d44a0a726afcdf6d18b2, type: 2}
+  shopProviderMode: {fileID: 11400000, guid: 7034ae21234a448e2be820d9b1795014, type: 2}
 --- !u!1 &126019287
 GameObject:
   m_ObjectHideFlags: 0

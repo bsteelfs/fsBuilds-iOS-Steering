@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+          package="com.ollieinteractive.store">
+
+    <application>
+        <activity
+                android:name="com.ollieinteractive.store.CustomUnityPlayerActivity"
+                android:launchMode="singleTask"
+                android:screenOrientation="landscape"
+                android:configChanges="locale|touchscreen|keyboard|keyboardHidden|navigation|screenLayout|screenSize|orientation|uiMode|smallestScreenSize"
+                android:hardwareAccelerated="true"
+                android:resizeableActivity="false"
+                android:exported="true">
+
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+            </intent-filter>
+
+            <!-- Fastspring deep link -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="fastspring" android:host="shop-return" />
+            </intent-filter>
+        </activity>
+        <activity android:name="com.ollieinteractive.store.WebViewActivity"
+                  android:exported="true"
+                  android:theme="@android:style/Theme.NoTitleBar.Fullscreen"/>
+    </application>
+</manifest>

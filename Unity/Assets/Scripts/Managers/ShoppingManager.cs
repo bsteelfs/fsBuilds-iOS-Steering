@@ -11,6 +11,7 @@ namespace Managers
     public class ShoppingManager : Singleton<ShoppingManager>
     {
         [SerializeField] private StoreConfig storeConfig;
+        [SerializeField] private ShopConfig shopProviderMode;
 
         public async void OpenStore(string productId)
         {
@@ -51,11 +52,24 @@ namespace Managers
         private void OpenShopProvider(string fullUrl)
         {
             IShopProvider shopProvider;
+
+            if (shopProviderMode.providerMode == ShopProviderMode.External)
+            {
+                shopProvider = new WebController();
+            }
+            else // InApp
+            {
 #if UNITY_IOS && !UNITY_EDITOR
-            shopProvider = new SafariWebViewController();
+        shopProvider = new SafariWebViewController();
+#elif UNITY_ANDROID && !UNITY_EDITOR
+        shopProvider = new ChromeCustomTabProvider();
+        //shopProvider = new WebViewProvider();
 #else
-            shopProvider = new WebController();   
+                // Editor & others just use external
+                shopProvider = new WebController();
 #endif
+            }
+
             shopProvider.OpenStore(fullUrl);
         }
 
