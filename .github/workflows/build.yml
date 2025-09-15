@@ -19,15 +19,8 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      # Cache Unity Library to speed up builds
-      - name: Cache Unity Library
-        uses: actions/cache@v4
-        with:
-          path: Unity/Library
-          key: Library-${{ runner.os }}-${{ github.event.inputs.target }}-${{ github.sha }}
-          restore-keys: |
-            Library-${{ runner.os }}-${{ github.event.inputs.target }}-
-            Library-${{ runner.os }}-
+      - name: Clean previous builds
+        run: rm -rf Unity/Builds/* || true
 
       # Run Unity build
       - name: Unity Export
@@ -51,45 +44,60 @@ jobs:
               ;;
           esac
 
-      # Build Simulator .app with Xcode
       - name: Xcode Build (Simulator)
         if: ${{ github.event.inputs.target == 'ios-simulator' }}
         run: |
-          PROJECT_PATH="Unity/Builds/iOS-Simulator"
-          SCHEME="Unity-iPhone"
-          DESTINATION="generic/platform=iOS Simulator"
-          EXPORT_DIR="$PROJECT_PATH/build"
-
-          mkdir -p "$EXPORT_DIR"
-
+          PROJECT_PATH="$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator"
+          DERIVED_DATA="$PROJECT_PATH/build"
+          
+          echo "🚀 Building for iOS Simulator (x86_64 only for Rosetta)..."
           xcodebuild \
             -project "$PROJECT_PATH/Unity-iPhone.xcodeproj" \
-            -scheme "$SCHEME" \
-            -configuration Release \
-            -destination "$DESTINATION" \
-            CONFIGURATION_BUILD_DIR="$EXPORT_DIR"
+            -scheme Unity-iPhone \
+            -configuration Debug \
+            -sdk iphonesimulator \
+            -arch x86_64 \
+            CODE_SIGN_IDENTITY="" \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGNING_ALLOWED=NO \
+            -derivedDataPath "$DERIVED_DATA" \
+            build
 
-          echo "📦 Build finished. Contents of $EXPORT_DIR:"
-          ls -R "$EXPORT_DIR"
-
-      # Package Simulator build into a .zip
-      - name: Package Simulator Build
-        if: ${{ github.event.inputs.target == 'ios-simulator' }}
-        run: |
-          APP_PATH=$(find Unity/Builds/iOS-Simulator/build -type d -name "*.app" | head -n 1)
+          APP_PATH=$(find "$DERIVED_DATA/Build/Products/Debug-iphonesimulator" -name "*.app" -type d | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            echo "❌ No .app found in Xcode build output"
-            ls -R Unity/Builds/iOS-Simulator/build || true
+            echo "❌ No .app found!"
             exit 1
           fi
-          echo "📦 Found app at: $APP_PATH"
-          cd "$(dirname "$APP_PATH")"
-          zip -r FastSprintUnity-Simulator.zip "$(basename "$APP_PATH")"
-          mv FastSprintUnity-Simulator.zip "$GITHUB_WORKSPACE/Unity/Builds/"
+          echo "📦 Found app: $APP_PATH"
 
-      # Upload artifacts
-      - name: Upload build artifacts
+      - name: Code Sign for Simulator
+        if: ${{ github.event.inputs.target == 'ios-simulator' }}
+        run: |
+          APP_PATH=$(find "$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator/build" -path "*/Debug-iphonesimulator/*.app" -type d | head -n 1)
+          echo "✍️  Ad-hoc signing for simulator..."
+          codesign --force --sign - --deep --timestamp=none "$APP_PATH"
+
+      - name: Package Simulator App
+        if: ${{ github.event.inputs.target == 'ios-simulator' }}
+        run: |
+          APP_PATH=$(find "$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator/build" -path "*/Debug-iphonesimulator/*.app" -type d | head -n 1)
+          echo "📦 Packaging app: $APP_PATH"
+          cd "$(dirname "$APP_PATH")"
+          ZIP_NAME="FastSprintUnity-Simulator.zip"
+          zip -r "$ZIP_NAME" "$(basename "$APP_PATH")"
+          mv "$ZIP_NAME" "$GITHUB_WORKSPACE/Unity/Builds/"
+          echo "✅ App packaged successfully"
+
+      - name: Upload Android APK
+        if: ${{ github.event.inputs.target == 'android' }}
         uses: actions/upload-artifact@v4
         with:
-          name: FastSprintUnity-${{ github.event.inputs.target }}
-          path: Unity/Builds/
+          name: FastSprintUnity-android
+          path: Unity/Builds/Android/FastSprintUnity.apk
+
+      - name: Upload iOS Simulator ZIP
+        if: ${{ github.event.inputs.target == 'ios-simulator' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastSprintUnity-ios-simulator
+          path: Unity/Builds/FastSprintUnity-Simulator.zip

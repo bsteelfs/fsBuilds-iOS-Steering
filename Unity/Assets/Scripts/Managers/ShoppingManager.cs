@@ -1,6 +1,7 @@
 using System;
 using System.Text;
 using System.Threading.Tasks;
+using Providers;
 using UnityEngine;
 using UnityEngine.Networking;
 using Utils;
@@ -37,15 +38,27 @@ namespace Managers
                               $"returnUrl={storeConfig.returnUrl}";
                 
                 Debug.Log($"[ShoppingManager] Opening: {fullUrl}");
-
-                Application.OpenURL(fullUrl);
+                
+                OpenShopProvider(fullUrl);
+                
             }
             catch (Exception ex)
             {
                 Debug.LogError($"[ShoppingManager] Failed to open store: {ex.Message}");
             }
         }
-        
+
+        private void OpenShopProvider(string fullUrl)
+        {
+            IShopProvider shopProvider;
+#if UNITY_IOS && !UNITY_EDITOR
+            shopProvider = new SafariWebViewController();
+#else
+            shopProvider = new WebController();   
+#endif
+            shopProvider.OpenStore(fullUrl);
+        }
+
         private async Task<EncodedPayloadResponse> PrepareEncodedPayload(string productId)
         {
             var unityAccessToken = AuthManager.Instance.AccessToken;

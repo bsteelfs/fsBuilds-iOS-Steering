@@ -17,7 +17,11 @@ namespace Utils
             }
         }
 
-        private void OnDeepLinkActivated(string url)
+        /// <summary>
+        /// This will also be called from the StoreController when the user returns from the store. Needs to be public
+        /// </summary>
+        /// <param name="url"></param>
+        public void OnDeepLinkActivated(string url)
         {
             Debug.Log("[DeepLinkHandler] DeepLink activated: " + url);
             CheckDeeplink(url);
