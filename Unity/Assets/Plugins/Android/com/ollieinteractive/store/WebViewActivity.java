@@ -12,6 +12,9 @@ import android.widget.Button;
 import android.widget.FrameLayout;
 import android.os.Handler;
 import android.os.Looper;
+import android.graphics.Color;
+import android.graphics.drawable.GradientDrawable;
+import android.widget.ImageButton;
 
 import com.unity3d.player.UnityPlayer;
 
@@ -30,6 +33,8 @@ public class WebViewActivity extends Activity {
 
         webView = new WebView(this);
         webView.getSettings().setJavaScriptEnabled(true);
+        webView.setOverScrollMode(WebView.OVER_SCROLL_NEVER);
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
@@ -53,19 +58,38 @@ public class WebViewActivity extends Activity {
         }
 
         // Close button overlay
-        Button closeButton = new Button(this);
-        closeButton.setText("✕");
-        closeButton.setOnClickListener(v -> finish());
-
-        layout.addView(webView);
-
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(
-                FrameLayout.LayoutParams.WRAP_CONTENT,
-                FrameLayout.LayoutParams.WRAP_CONTENT
-        );
+        // 1 - Create background circle
+        GradientDrawable bg = new GradientDrawable();
+        bg.setColor(Color.parseColor("#5B2EFF"));
+        bg.setShape(GradientDrawable.OVAL);
+        bg.setStroke(3, Color.WHITE);
+        
+        // 2 - Create the button
+        ImageButton closeButton = new ImageButton(this);
+        closeButton.setImageResource(android.R.drawable.ic_menu_close_clear_cancel);
+        closeButton.setColorFilter(Color.WHITE);
+        closeButton.setBackground(bg);
+        closeButton.setScaleType(ImageButton.ScaleType.CENTER);
+        
+        // Reduce padding
+        int padding = (int) (8 * getResources().getDisplayMetrics().density);
+        closeButton.setPadding(padding, padding, padding, padding);
+        
+        // 3 - 40dp circle
+        int sizeInDp = 40;
+        int sizeInPx = (int) (sizeInDp * getResources().getDisplayMetrics().density);
+        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(sizeInPx, sizeInPx);
         lp.gravity = Gravity.TOP | Gravity.END;
+        lp.topMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        lp.rightMargin = (int) (8 * getResources().getDisplayMetrics().density);
+        
+        // Close action
+        closeButton.setOnClickListener(v -> finish());
+        
+        // Add views
+        layout.addView(webView);
         layout.addView(closeButton, lp);
-
+        
         setContentView(layout);
     }
 }

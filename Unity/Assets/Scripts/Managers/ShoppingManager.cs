@@ -62,8 +62,8 @@ namespace Managers
 #if UNITY_IOS && !UNITY_EDITOR
         shopProvider = new SafariWebViewController();
 #elif UNITY_ANDROID && !UNITY_EDITOR
-        shopProvider = new ChromeCustomTabProvider();
-        //shopProvider = new WebViewProvider();
+        //shopProvider = new ChromeCustomTabProvider();
+        shopProvider = new WebViewProvider();
 #else
                 // Editor & others just use external
                 shopProvider = new WebController();
