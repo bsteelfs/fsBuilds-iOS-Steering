@@ -6,11 +6,13 @@ on:
       target:
         description: "Build target"
         required: true
-        default: android
+        default: android-webview
         type: choice
         options:
-          - android
+          - android-webview
+          - android-chrometabs
           - ios-simulator
+          - ios-device
 
 jobs:
   build:
@@ -25,19 +27,29 @@ jobs:
       # Run Unity build
       - name: Unity Export
         run: |
-          UNITY="/Applications/Unity/Hub/Editor/2022.3.45f1/Unity.app/Contents/MacOS/Unity"
+          UNITY="/Applications/Unity/Hub/Editor/2022.3.62f2/Unity.app/Contents/MacOS/Unity"
           PROJECT_PATH="$GITHUB_WORKSPACE/Unity"
 
           case "${{ github.event.inputs.target }}" in
-            android)
+            android-webview)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
-                -executeMethod Editor.BuildScript.BuildAndroid
+                -executeMethod Editor.BuildScript.BuildAndroidWebView
+              ;;
+            android-chrometabs)
+              $UNITY -batchmode -nographics -quit \
+                -projectPath "$PROJECT_PATH" \
+                -executeMethod Editor.BuildScript.BuildAndroidChromeTabs
               ;;
             ios-simulator)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
                 -executeMethod Editor.BuildScript.BuildiOSSimulator
+              ;;
+            ios-device)
+              $UNITY -batchmode -nographics -quit \
+                -projectPath "$PROJECT_PATH" \
+                -executeMethod Editor.BuildScript.BuildiOSDevice
               ;;
             *)
               echo "Unknown target"; exit 1
@@ -50,7 +62,7 @@ jobs:
           PROJECT_PATH="$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator"
           DERIVED_DATA="$PROJECT_PATH/build"
           
-          echo "🚀 Building for iOS Simulator (x86_64 only for Rosetta)..."
+          echo "Building for iOS Simulator (x86_64 only for Rosetta)..."
           xcodebuild \
             -project "$PROJECT_PATH/Unity-iPhone.xcodeproj" \
             -scheme Unity-iPhone \
@@ -65,35 +77,52 @@ jobs:
 
           APP_PATH=$(find "$DERIVED_DATA/Build/Products/Debug-iphonesimulator" -name "*.app" -type d | head -n 1)
           if [ -z "$APP_PATH" ]; then
-            echo "❌ No .app found!"
+            echo "No .app found!"
             exit 1
           fi
-          echo "📦 Found app: $APP_PATH"
+          echo "Found app: $APP_PATH"
 
       - name: Code Sign for Simulator
         if: ${{ github.event.inputs.target == 'ios-simulator' }}
         run: |
           APP_PATH=$(find "$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator/build" -path "*/Debug-iphonesimulator/*.app" -type d | head -n 1)
-          echo "✍️  Ad-hoc signing for simulator..."
+          echo "Ad-hoc signing for simulator..."
           codesign --force --sign - --deep --timestamp=none "$APP_PATH"
 
       - name: Package Simulator App
         if: ${{ github.event.inputs.target == 'ios-simulator' }}
         run: |
           APP_PATH=$(find "$GITHUB_WORKSPACE/Unity/Builds/iOS-Simulator/build" -path "*/Debug-iphonesimulator/*.app" -type d | head -n 1)
-          echo "📦 Packaging app: $APP_PATH"
+          echo "Packaging app: $APP_PATH"
           cd "$(dirname "$APP_PATH")"
           ZIP_NAME="FastSprintUnity-Simulator.zip"
           zip -r "$ZIP_NAME" "$(basename "$APP_PATH")"
           mv "$ZIP_NAME" "$GITHUB_WORKSPACE/Unity/Builds/"
-          echo "✅ App packaged successfully"
+          echo "App packaged successfully"
 
-      - name: Upload Android APK
-        if: ${{ github.event.inputs.target == 'android' }}
+      - name: Package iOS Device Xcode Project
+        if: ${{ github.event.inputs.target == 'ios-device' }}
+        run: |
+          PROJECT_PATH="$GITHUB_WORKSPACE/Unity/Builds/iOS-Device"
+          echo "Zipping iOS device Xcode project..."
+          cd "$(dirname "$PROJECT_PATH")"
+          zip -r "iOS-Device.zip" "$(basename "$PROJECT_PATH")"
+          mv "iOS-Device.zip" "$PROJECT_PATH/../"
+          echo "iOS Device project packaged successfully"
+
+      - name: Upload Android (WebView)
+        if: ${{ github.event.inputs.target == 'android-webview' }}
         uses: actions/upload-artifact@v4
         with:
-          name: FastSprintUnity-android
-          path: Unity/Builds/Android/FastSprintUnity.apk
+          name: FastSprintUnity-android-webview
+          path: Unity/Builds/Android-WebView/FastSprintUnity-WebView.apk
+
+      - name: Upload Android (ChromeTabs)
+        if: ${{ github.event.inputs.target == 'android-chrometabs' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastSprintUnity-android-chrometabs
+          path: Unity/Builds/Android-ChromeTabs/FastSprintUnity-ChromeTabs.apk
 
       - name: Upload iOS Simulator ZIP
         if: ${{ github.event.inputs.target == 'ios-simulator' }}
@@ -101,3 +130,10 @@ jobs:
         with:
           name: FastSprintUnity-ios-simulator
           path: Unity/Builds/FastSprintUnity-Simulator.zip
+
+      - name: Upload iOS Device ZIP
+        if: ${{ github.event.inputs.target == 'ios-device' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastSprintUnity-ios-device
+          path: Unity/Builds/iOS-Device.zip
