@@ -52,24 +52,19 @@ namespace Managers
         private void OpenShopProvider(string fullUrl)
         {
             IShopProvider shopProvider;
-
-            if (shopProviderMode.providerMode == ShopProviderMode.External)
-            {
-                shopProvider = new WebController();
-            }
-            else // InApp
-            {
-#if UNITY_IOS && !UNITY_EDITOR
-        shopProvider = new SafariWebViewController();
-#elif UNITY_ANDROID && !UNITY_EDITOR
-        //shopProvider = new ChromeCustomTabProvider();
-        shopProvider = new WebViewProvider();
+#if UNITY_EDITOR   
+            shopProvider = new WebController();
+#elif IOS_SIMULATOR
+            shopProvider = new SafariWebViewController();
+#elif IOS_DEVICE
+            shopProvider = new SafariWebViewController();
+#elif ANDROID_CHROMETABS
+            shopProvider = new ChromeCustomTabProvider();
+#elif ANDROID_WEBVIEW
+            shopProvider = new WebViewProvider();
 #else
-                // Editor & others just use external
-                shopProvider = new WebController();
+            shopProvider = new WebController();
 #endif
-            }
-
             shopProvider.OpenStore(fullUrl);
         }
 
