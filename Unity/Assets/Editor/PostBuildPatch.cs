@@ -45,7 +45,9 @@ public class PostBuildPatch : IPostprocessBuildWithReport
         string pbxproj = Path.Combine(pathToBuiltProject, "Unity-iPhone.xcodeproj/project.pbxproj");
         if (File.Exists(pbxproj))
         {
-            string text = File.ReadAllText(pbxproj);
+            var text = File.ReadAllText(pbxproj);
+            var changed = false;
+            
             if (!text.Contains("@executable_path/Frameworks"))
             {
                 text = text.Replace("LD_RUNPATH_SEARCH_PATHS = (",
@@ -53,6 +55,18 @@ public class PostBuildPatch : IPostprocessBuildWithReport
                 File.WriteAllText(pbxproj, text);
                 UnityEngine.Debug.Log("✅ Added @executable_path/Frameworks to LD_RUNPATH_SEARCH_PATHS in Xcode project.");
             }
+            
+            var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
+            if (defines.Contains("USE_WKWEBVIEW") && !text.Contains("USE_WKWEBVIEW"))
+            {
+                text = text.Replace("GCC_PREPROCESSOR_DEFINITIONS = (",
+                    "GCC_PREPROCESSOR_DEFINITIONS = (\n\t\t\t\tUSE_WKWEBVIEW=1,");
+                changed = true;
+                UnityEngine.Debug.Log("Added USE_WKWEBVIEW=1 to Xcode project preprocessor macros.");
+            }
+
+            if (changed)
+                File.WriteAllText(pbxproj, text);
         }
 
         UnityEngine.Debug.Log("🚀 PostBuildPatch finished successfully.");
