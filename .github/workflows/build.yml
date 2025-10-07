@@ -11,6 +11,7 @@ on:
         options:
           - android-webview
           - android-chrometabs
+          - android-externalchrome
           - ios-simulator
           - ios-device-safariwebview
           - ios-device-webview
@@ -41,6 +42,11 @@ jobs:
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
                 -executeMethod Editor.BuildScript.BuildAndroidChromeTabs
+              ;;
+            android-externalchrome)
+              $UNITY -batchmode -nographics -quit \
+                -projectPath "$PROJECT_PATH" \
+                -executeMethod Editor.BuildScript.BuildAndroidExternalChrome
               ;;
             ios-simulator)
               $UNITY -batchmode -nographics -quit \
@@ -137,6 +143,13 @@ jobs:
         with:
           name: FastSprintUnity-android-chrometabs
           path: Unity/Builds/Android-ChromeTabs/FastSprintUnity-ChromeTabs.apk
+
+      - name: Upload Android (ExternalChrome)
+        if: ${{ github.event.inputs.target == 'android-externalchrome' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastSprintUnity-android-externalchrome
+          path: Unity/Builds/Android-ExternalChrome/FastSprintUnity-ExternalChrome.apk
 
       - name: Upload iOS Simulator ZIP
         if: ${{ github.event.inputs.target == 'ios-simulator' }}

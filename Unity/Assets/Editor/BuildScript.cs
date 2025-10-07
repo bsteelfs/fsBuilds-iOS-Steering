@@ -40,6 +40,21 @@ namespace Editor
                 BuildOptions.None
             );
         }
+        
+        public static void BuildAndroidExternalChrome()
+        {
+            SetDefines(BuildTargetGroup.Android, "ANDROID_EXTERNALCHROME");
+
+            var buildPath = "Builds/Android-ExternalChrome";
+            Directory.CreateDirectory(buildPath);
+
+            BuildPipeline.BuildPlayer(
+                GetScenes(),
+                Path.Combine(buildPath, $"{GameName}-ExternalChrome.apk"),
+                BuildTarget.Android,
+                BuildOptions.None
+            );
+        }
 
         // ----------------- IOS ----------------- //
 

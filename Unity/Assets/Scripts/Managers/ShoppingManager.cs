@@ -62,6 +62,8 @@ namespace Managers
             shopProvider = new ChromeCustomTabProvider();
 #elif ANDROID_WEBVIEW
             shopProvider = new WebViewProvider();
+#elif ANDROID_EXTERNALCHROME
+            shopProvider = new WebController();
 #else
             shopProvider = new WebController();
 #endif
