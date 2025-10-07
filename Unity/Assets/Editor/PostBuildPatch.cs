@@ -74,6 +74,9 @@ public class PostBuildPatch : IPostprocessBuildWithReport
 
             proj.SetBuildProperty(mainTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
             proj.SetBuildProperty(frameworkTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
+            
+            proj.AddFrameworkToProject(frameworkTargetGuid, "WebKit.framework", false);
+            proj.AddFrameworkToProject(mainTargetGuid, "WebKit.framework", false);
 
             proj.WriteToFile(projPath);
 
