@@ -12,7 +12,8 @@ on:
           - android-webview
           - android-chrometabs
           - ios-simulator
-          - ios-device
+          - ios-device-safariwebview
+          - ios-device-webview
 
 jobs:
   build:
@@ -46,10 +47,15 @@ jobs:
                 -projectPath "$PROJECT_PATH" \
                 -executeMethod Editor.BuildScript.BuildiOSSimulator
               ;;
-            ios-device)
+            ios-device-safariwebview)
               $UNITY -batchmode -nographics -quit \
                 -projectPath "$PROJECT_PATH" \
                 -executeMethod Editor.BuildScript.BuildiOSDevice
+              ;;
+            ios-device-webview)
+              $UNITY -batchmode -nographics -quit \
+                -projectPath "$PROJECT_PATH" \
+                -executeMethod Editor.BuildScript.BuildiOSDeviceWebView
               ;;
             *)
               echo "Unknown target"; exit 1
@@ -100,14 +106,23 @@ jobs:
           mv "$ZIP_NAME" "$GITHUB_WORKSPACE/Unity/Builds/"
           echo "App packaged successfully"
 
-      - name: Package iOS Device Xcode Project
-        if: ${{ github.event.inputs.target == 'ios-device' }}
+      - name: Package iOS Device (SafariWebView)
+        if: ${{ github.event.inputs.target == 'ios-device-safariwebview' }}
         run: |
           PROJECT_PATH="$GITHUB_WORKSPACE/Unity/Builds/iOS-Device"
-          echo "Zipping iOS device Xcode project..."
+          echo "Zipping iOS Device (SafariWebView) Xcode project..."
           cd "$(dirname "$PROJECT_PATH")"
-          zip -r "iOS-Device.zip" "$(basename "$PROJECT_PATH")"
-          echo "iOS Device project packaged successfully"
+          zip -r "iOS-Device-SafariWebView.zip" "$(basename "$PROJECT_PATH")"
+          echo "iOS Device (SafariWebView) project packaged successfully"
+
+      - name: Package iOS Device (WebView)
+        if: ${{ github.event.inputs.target == 'ios-device-webview' }}
+        run: |
+          PROJECT_PATH="$GITHUB_WORKSPACE/Unity/Builds/iOS-Device-WebView"
+          echo "Zipping iOS Device (WebView) Xcode project..."
+          cd "$(dirname "$PROJECT_PATH")"
+          zip -r "iOS-Device-WebView.zip" "$(basename "$PROJECT_PATH")"
+          echo "iOS Device (WebView) project packaged successfully"
 
       - name: Upload Android (WebView)
         if: ${{ github.event.inputs.target == 'android-webview' }}
@@ -130,9 +145,16 @@ jobs:
           name: FastSprintUnity-ios-simulator
           path: Unity/Builds/FastSprintUnity-Simulator.zip
 
-      - name: Upload iOS Device ZIP
-        if: ${{ github.event.inputs.target == 'ios-device' }}
+      - name: Upload iOS Device (SafariWebView) ZIP
+        if: ${{ github.event.inputs.target == 'ios-device-safariwebview' }}
         uses: actions/upload-artifact@v4
         with:
-          name: FastSprintUnity-ios-device
-          path: Unity/Builds/iOS-Device.zip
+          name: FastSprintUnity-ios-device-safariwebview
+          path: Unity/Builds/iOS-Device-SafariWebView.zip
+
+      - name: Upload iOS Device (WebView) ZIP
+        if: ${{ github.event.inputs.target == 'ios-device-webview' }}
+        uses: actions/upload-artifact@v4
+        with:
+          name: FastSprintUnity-ios-device-webview
+          path: Unity/Builds/iOS-Device-WebView.zip
