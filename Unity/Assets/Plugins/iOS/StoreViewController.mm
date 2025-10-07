@@ -25,23 +25,22 @@
     
     dispatch_async(dispatch_get_main_queue(), ^{
         UIViewController *rootVC = UnityGetGLViewController();
-#if TARGET_OS_SIMULATOR
-        // Simulator fallback using WKWebView
-        self.wkWrapper = [UIViewController new];
-        self.wkWebView = [[WKWebView alloc] initWithFrame:rootVC.view.bounds];
-        self.wkWebView.navigationDelegate = self;
-        self.wkWebView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
-        
-        [self.wkWrapper.view addSubview:self.wkWebView];
-        NSURLRequest *request = [NSURLRequest requestWithURL:url];
-        [self.wkWebView loadRequest:request];
-        
-        [rootVC presentViewController:self.wkWrapper animated:YES completion:nil];
+#if defined(USE_WKWEBVIEW)
+    // WKWebView
+    self.wkWrapper = [UIViewController new];
+    self.wkWebView = [[WKWebView alloc] initWithFrame:rootVC.view.bounds];
+    self.wkWebView.navigationDelegate = self;
+    self.wkWebView.autoresizingMask = UIViewAutoresizingFlexibleWidth | UIViewAutoresizingFlexibleHeight;
+
+    [self.wkWrapper.view addSubview:self.wkWebView];
+    NSURLRequest *request = [NSURLRequest requestWithURL:url];
+    [self.wkWebView loadRequest:request];
+    [rootVC presentViewController:self.wkWrapper animated:YES completion:nil];
 #else
-        // Real device: SafariViewController
-        self.safariVC = [[SFSafariViewController alloc] initWithURL:url];
-        self.safariVC.delegate = self;
-        [rootVC presentViewController:self.safariVC animated:YES completion:nil];
+    // SafariViewController
+    self.safariVC = [[SFSafariViewController alloc] initWithURL:url];
+    self.safariVC.delegate = self;
+    [rootVC presentViewController:self.safariVC animated:YES completion:nil];
 #endif
     });
 }

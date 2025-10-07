@@ -62,12 +62,30 @@ namespace Editor
 
             Debug.Log($"iOS Device build finished at {buildPath}");
         }
+        
+        public static void BuildiOSDeviceWebView()
+        {
+            SetDefines(BuildTargetGroup.iOS, "IOS_DEVICE;USE_WKWEBVIEW");
+            
+            var buildPath = "Builds/iOS-Device-WebView";
+            Directory.CreateDirectory(buildPath);
+
+            PlayerSettings.iOS.sdkVersion = iOSSdkVersion.DeviceSDK;
+            PlayerSettings.SetArchitecture(BuildTargetGroup.iOS, 1); // ARM64
+
+            BuildPipeline.BuildPlayer(
+                GetScenes(),
+                buildPath,
+                BuildTarget.iOS,
+                BuildOptions.None
+            );
+        }
 
         public static void BuildiOSSimulator()
         {
-            SetDefines(BuildTargetGroup.iOS, "IOS_SIMULATOR");
+            SetDefines(BuildTargetGroup.iOS, "IOS_SIMULATOR;USE_WKWEBVIEW");
 
-            string path = "Builds/iOS-Simulator";
+            var path = "Builds/iOS-Simulator";
             Directory.CreateDirectory(path);
 
             PlayerSettings.iOS.sdkVersion = iOSSdkVersion.SimulatorSDK;
