@@ -49,14 +49,16 @@ public class PostBuildPatch : IPostprocessBuildWithReport
         if (File.Exists(pbxproj))
         {
             var text = File.ReadAllText(pbxproj);
-            
+
             if (!text.Contains("@executable_path/Frameworks"))
             {
                 text = text.Replace("LD_RUNPATH_SEARCH_PATHS = (",
-                                    "LD_RUNPATH_SEARCH_PATHS = (\n\t\t\t\t\"@executable_path/Frameworks\",");
+                    "LD_RUNPATH_SEARCH_PATHS = (\n\t\t\t\t\"@executable_path/Frameworks\",");
                 File.WriteAllText(pbxproj, text);
-                UnityEngine.Debug.Log("✅ Added @executable_path/Frameworks to LD_RUNPATH_SEARCH_PATHS in Xcode project.");
+                UnityEngine.Debug.Log(
+                    "✅ Added @executable_path/Frameworks to LD_RUNPATH_SEARCH_PATHS in Xcode project.");
             }
+        }
 #if UNITY_IOS
         // Add macro via PBXProject API
         var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
@@ -69,16 +71,14 @@ public class PostBuildPatch : IPostprocessBuildWithReport
             var mainTargetGuid = proj.GetUnityMainTargetGuid();
             var frameworkTargetGuid = proj.GetUnityFrameworkTargetGuid();
 
-            proj.AddBuildProperty(mainTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
-            proj.AddBuildProperty(frameworkTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
+            proj.SetBuildProperty(mainTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
+            proj.SetBuildProperty(frameworkTargetGuid, "GCC_PREPROCESSOR_DEFINITIONS", "USE_WKWEBVIEW=1");
 
             proj.WriteToFile(projPath);
 
             UnityEngine.Debug.Log("Added USE_WKWEBVIEW=1 to Xcode project via PBXProject API.");
         }
-#endif         
-
-        }
+#endif
 
         UnityEngine.Debug.Log("🚀 PostBuildPatch finished successfully.");
     }
