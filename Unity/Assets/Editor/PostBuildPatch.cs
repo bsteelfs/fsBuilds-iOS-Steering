@@ -24,25 +24,26 @@ public class PostBuildPatch : IPostprocessBuildWithReport
         string frameworkDir = Path.Combine(pathToBuiltProject, "Frameworks/UnityFramework.framework");
         string unityFrameworkBin = Path.Combine(frameworkDir, "UnityFramework");
 
-        if (!File.Exists(simDylibPath))
+        if (File.Exists(simDylibPath))
         {
-            UnityEngine.Debug.LogWarning("⚠️ Simulator libiPhone-lib.dylib not found in Libraries/. The app may still crash.");
-            return;
+            // Force UnityFramework to load libiPhone-lib from Libraries/
+            RunCommand("install_name_tool", 
+                $"-change \"@executable_path/../libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
+
+            RunCommand("install_name_tool", 
+                $"-change \"@loader_path/libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
+
+            RunCommand("install_name_tool", 
+                $"-change \"libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
+
+            UnityEngine.Debug.Log("🔧 Patched UnityFramework linkage to use Libraries/libiPhone-lib.dylib");
         }
+        else
+        {
+            UnityEngine.Debug.Log("No libiPhone-lib.dylib found — assuming Device build (normal). Skipping dylib patch.");
+        }
+        
 
-        // Force UnityFramework to load libiPhone-lib from Libraries/
-        RunCommand("install_name_tool", 
-            $"-change \"@executable_path/../libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
-
-        RunCommand("install_name_tool", 
-            $"-change \"@loader_path/libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
-
-        RunCommand("install_name_tool", 
-            $"-change \"libiPhone-lib.dylib\" \"@executable_path/Libraries/libiPhone-lib.dylib\" \"{unityFrameworkBin}\"");
-
-        UnityEngine.Debug.Log("🔧 Patched UnityFramework linkage to use Libraries/libiPhone-lib.dylib");
-
-        // Optional: add @executable_path/Frameworks to Xcode project runpath if missing
         var pbxproj = Path.Combine(pathToBuiltProject, "Unity-iPhone.xcodeproj/project.pbxproj");
         if (File.Exists(pbxproj))
         {
