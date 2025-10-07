@@ -3,9 +3,7 @@ using UnityEditor.Build;
 using UnityEditor.Build.Reporting;
 using System.IO;
 using System.Diagnostics;
-#if UNITY_IOS
 using UnityEditor.iOS.Xcode;
-#endif
 
 public class PostBuildPatch : IPostprocessBuildWithReport
 {
@@ -45,7 +43,7 @@ public class PostBuildPatch : IPostprocessBuildWithReport
         UnityEngine.Debug.Log("🔧 Patched UnityFramework linkage to use Libraries/libiPhone-lib.dylib");
 
         // Optional: add @executable_path/Frameworks to Xcode project runpath if missing
-        string pbxproj = Path.Combine(pathToBuiltProject, "Unity-iPhone.xcodeproj/project.pbxproj");
+        var pbxproj = Path.Combine(pathToBuiltProject, "Unity-iPhone.xcodeproj/project.pbxproj");
         if (File.Exists(pbxproj))
         {
             var text = File.ReadAllText(pbxproj);
@@ -59,9 +57,11 @@ public class PostBuildPatch : IPostprocessBuildWithReport
                     "✅ Added @executable_path/Frameworks to LD_RUNPATH_SEARCH_PATHS in Xcode project.");
             }
         }
-#if UNITY_IOS
+        
         // Add macro via PBXProject API
         var defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.iOS);
+        UnityEngine.Debug.Log("Trying to add preprocessor to Xcode project via PBXProject API.");
+        
         if (defines.Contains("USE_WKWEBVIEW"))
         {
             var projPath = Path.Combine(pathToBuiltProject, "Unity-iPhone.xcodeproj/project.pbxproj");
@@ -78,7 +78,6 @@ public class PostBuildPatch : IPostprocessBuildWithReport
 
             UnityEngine.Debug.Log("Added USE_WKWEBVIEW=1 to Xcode project via PBXProject API.");
         }
-#endif
 
         UnityEngine.Debug.Log("🚀 PostBuildPatch finished successfully.");
     }
