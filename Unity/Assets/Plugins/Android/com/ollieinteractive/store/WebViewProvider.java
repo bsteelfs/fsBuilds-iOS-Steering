@@ -17,5 +17,7 @@ public class WebViewProvider {
         Intent intent = new Intent(activity, WebViewActivity.class);
         intent.putExtra(WebViewActivity.EXTRA_URL, url);
         activity.startActivity(intent);
+        
+        activity.overridePendingTransition(android.R.anim.fade_in, android.R.anim.fade_out);
     }
 }
